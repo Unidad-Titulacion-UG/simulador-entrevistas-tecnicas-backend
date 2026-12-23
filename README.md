@@ -58,3 +58,11 @@ La documentación interactiva está disponible en `http://localhost:8000/docs`.
 - `GET /users/{user_id}` — detalle de usuario, solo administrador.
 - `PATCH /users/{user_id}` — actualización de usuario, solo administrador.
 - `DELETE /users/{user_id}` — eliminación lógica, solo administrador.
+
+### Entrevistas
+
+- `GET /interviews` — listado de entrevistas, solo administrador.
+- `POST /interviews` — creación de entrevista, solo administrador.
+- `GET /interviews/{interview_id}` — detalle de entrevista, solo administrador.
+- `PATCH /interviews/{interview_id}` — actualización de entrevista, solo administrador.
+- `DELETE /interviews/{interview_id}` — eliminación lógica, solo administrador.

@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
 from app.db.database import get_db
-from app.modules.users.router import router as users_router
 from app.modules.auth.router import router as auth_router
+from app.modules.interviews.router import router as interviews_router
+from app.modules.users.router import router as users_router
 
 router = APIRouter()
 
@@ -18,3 +20,4 @@ def health_check(db: Session = Depends(get_db)):
 
 router.include_router(users_router)
 router.include_router(auth_router)
+router.include_router(interviews_router)
