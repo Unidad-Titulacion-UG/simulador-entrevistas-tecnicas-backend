@@ -13,8 +13,9 @@ class Message:
 
 
 class AppError(Exception):
-    def __init__(self, message: Message):
+    def __init__(self, message: Message, extra: dict | None = None):
         self.message = message
+        self.extra = extra or {}
         super().__init__(message.code)
 
 
@@ -40,14 +41,20 @@ USER_NOT_FOUND = Message(
 USER_CREATED = Message(
     code="USER_CREATED",
     status_code=201,
-    es="Cuenta creada. Revisa tu correo para confirmar tu cuenta.",
-    en="Account created. Check your email to confirm your account.",
+    es="Cuenta creada correctamente.",
+    en="Account created successfully.",
 )
-USER_CREATED_EMAIL_PENDING = Message(
-    code="USER_CREATED_EMAIL_PENDING",
-    status_code=201,
-    es="Cuenta creada, pero no se pudo enviar el correo de verificación en este momento. Intenta solicitar un nuevo correo más tarde.",
-    en="Account created, but the verification email could not be sent right now. Try requesting a new email later.",
+USER_VERIFICATION_EMAIL_SENT = Message(
+    code="USER_VERIFICATION_EMAIL_SENT",
+    status_code=200,
+    es="Te enviamos un correo de verificación. Revisa tu bandeja de entrada y la carpeta de spam.",
+    en="We sent you a verification email. Check your inbox and spam folder.",
+)
+USER_VERIFICATION_EMAIL_FAILED = Message(
+    code="USER_VERIFICATION_EMAIL_FAILED",
+    status_code=200,
+    es="No se pudo enviar el correo de verificación en este momento. Al intentar iniciar sesión te enviaremos uno nuevo.",
+    en="The verification email could not be sent right now. We will send a new one when you try to sign in.",
 )
 
 # Auth
@@ -57,11 +64,17 @@ AUTH_INVALID_CREDENTIALS = Message(
     es="Usuario/correo o contraseña incorrectos. Verifica tus datos e inténtalo de nuevo.",
     en="Incorrect username/email or password. Check your details and try again.",
 )
-AUTH_EMAIL_NOT_VERIFIED = Message(
-    code="AUTH_EMAIL_NOT_VERIFIED",
+AUTH_EMAIL_NOT_VERIFIED_RESENT = Message(
+    code="AUTH_EMAIL_NOT_VERIFIED_RESENT",
     status_code=401,
-    es="Tu correo aún no está verificado. Revisa tu bandeja de entrada y confirma tu cuenta antes de iniciar sesión.",
-    en="Your email is not verified yet. Check your inbox and confirm your account before signing in.",
+    es="Tu correo aún no está verificado. Te enviamos un nuevo correo de verificación; revisa tu bandeja de entrada y la carpeta de spam para activar tu cuenta.",
+    en="Your email is not verified yet. We sent you a new verification email; check your inbox and spam folder to activate your account.",
+)
+AUTH_EMAIL_NOT_VERIFIED_RESEND_FAILED = Message(
+    code="AUTH_EMAIL_NOT_VERIFIED_RESEND_FAILED",
+    status_code=401,
+    es="Tu correo aún no está verificado y no pudimos reenviar el correo en este momento. Intenta iniciar sesión de nuevo más tarde o contacta al administrador.",
+    en="Your email is not verified yet and we could not resend the verification email right now. Try signing in again later or contact an administrator.",
 )
 EMAIL_VERIFIED = Message(
     code="EMAIL_VERIFIED",

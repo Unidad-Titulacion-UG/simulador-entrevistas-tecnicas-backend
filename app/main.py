@@ -36,7 +36,11 @@ def handle_app_error(request, exc: AppError):
     locale = get_locale(request)
     return JSONResponse(
         status_code=exc.message.status_code,
-        content={"detail": exc.message.text(locale), "code": exc.message.code},
+        content={
+            "detail": exc.message.text(locale),
+            "code": exc.message.code,
+            **exc.extra,
+        },
         headers={"WWW-Authenticate": "Bearer"} if exc.message.status_code == 401 else None,
     )
 

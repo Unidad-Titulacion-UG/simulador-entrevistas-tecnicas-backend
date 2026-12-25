@@ -37,4 +37,7 @@ class UserResponse(BaseModel):
 class UserMessageResponse(BaseModel):
     message: str
     code: str
+    email_sent: bool
+    email_message: str
+    email_code: str
     user: UserResponse

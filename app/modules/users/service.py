@@ -1,56 +1,19 @@
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.core.email import create_email_html, send_email
+from app.core.email import send_verification_email
 from app.core.messages import (
     AppError,
     USER_CREATED,
-    USER_CREATED_EMAIL_PENDING,
     USER_EMAIL_EXISTS,
     USER_NOT_FOUND,
     USER_USERNAME_EXISTS,
+    USER_VERIFICATION_EMAIL_FAILED,
+    USER_VERIFICATION_EMAIL_SENT,
 )
-from app.core.security import create_email_verification_token, hash_password
+from app.core.security import hash_password
 from app.modules.users import repository
 from app.modules.users.models import User
 from app.modules.users.schemas import UserCreate, UserUpdate
-
-
-def _send_verification_email(user: User) -> bool:
-    token = create_email_verification_token(user.id)
-    verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
-    try:
-        send_email(
-            to_email=user.email,
-            subject="Confirma tu correo electrónico",
-            body=(
-                f"Hola, {user.name}:\n\n"
-                "Gracias por registrarte en Simulador de Entrevistas Técnicas.\n\n"
-                "Para confirmar tu dirección de correo electrónico, "
-                "ingresa al siguiente enlace:\n\n"
-                f"{verification_url}\n\n"
-                "Este enlace expirará en 24 horas.\n\n"
-                "Si no realizaste este registro, puedes ignorar este mensaje."
-            ),
-            html_body=create_email_html(
-                title="Confirma tu correo electrónico",
-                greeting=user.name,
-                message=(
-                    "Gracias por registrarte. Confirma tu dirección de "
-                    "correo electrónico para completar tu registro."
-                ),
-                button_text="Confirmar correo electrónico",
-                button_url=verification_url,
-                expiration="Este enlace expirará en 24 horas.",
-                notice=(
-                    "Si no realizaste este registro, puedes ignorar "
-                    "este mensaje."
-                ),
-            ),
-        )
-        return True
-    except Exception:
-        return False
 
 
 def create_user(db: Session, user_data: UserCreate):
@@ -71,8 +34,9 @@ def create_user(db: Session, user_data: UserCreate):
     db.commit()
     db.refresh(user)
 
-    email_sent = _send_verification_email(user)
-    return user, (USER_CREATED if email_sent else USER_CREATED_EMAIL_PENDING)
+    email_sent = send_verification_email(user.id, user.name, user.email)
+    email_message = USER_VERIFICATION_EMAIL_SENT if email_sent else USER_VERIFICATION_EMAIL_FAILED
+    return user, USER_CREATED, email_sent, email_message
 
 
 def get_user(db: Session, user_id: int) -> User:
