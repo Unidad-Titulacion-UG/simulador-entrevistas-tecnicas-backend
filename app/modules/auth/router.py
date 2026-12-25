@@ -1,33 +1,39 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+
+from app.core.i18n import get_locale
+from app.core.messages import (
+    EMAIL_VERIFIED,
+    PASSWORD_RESET_REQUESTED,
+    PASSWORD_RESET_SUCCESS,
+)
 from app.db.database import get_db
 from app.modules.auth import service
-from app.modules.auth.schemas import LoginRequest, TokenResponse, EmailVerificationRequest, PasswordRecoveryRequest, PasswordResetRequest
 from app.modules.auth.dependencies import get_current_user
+from app.modules.auth.schemas import (
+    EmailVerificationRequest,
+    LoginRequest,
+    PasswordRecoveryRequest,
+    PasswordResetRequest,
+    TokenResponse,
+)
 from app.modules.users.models import User
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@router.post("/login", response_model=TokenResponse)
+
+@router.post("/login")
 def login(credentials: LoginRequest, db: Session = Depends(get_db)):
-    try:
-        access_token = service.authenticate_user(
-            db,
-            credentials.username,
-            credentials.password,
-        )
-        return TokenResponse(access_token=access_token)
-    except ValueError as error:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=str(error),
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from error
+    access_token = service.authenticate_user(
+        db,
+        credentials.username,
+        credentials.password,
+    )
+    return TokenResponse(access_token=access_token)
+
 
 @router.get("/me")
-def get_authenticated_user(
-    current_user: User = Depends(get_current_user),
-):
+def get_authenticated_user(current_user: User = Depends(get_current_user)):
     return {
         "id": current_user.id,
         "name": current_user.name,
@@ -37,56 +43,38 @@ def get_authenticated_user(
         "role": current_user.role,
     }
 
+
 @router.post("/verify-email")
 def verify_email(
     verification_data: EmailVerificationRequest,
     db: Session = Depends(get_db),
+    locale: str = Depends(get_locale),
 ):
-    try:
-        service.verify_user_email(db, verification_data.token)
+    service.verify_user_email(db, verification_data.token)
+    return {"message": EMAIL_VERIFIED.text(locale), "code": EMAIL_VERIFIED.code}
 
-        return {
-            "message": "Correo electrónico confirmado correctamente"
-        }
-
-    except ValueError as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(error),
-        ) from error
 
 @router.post("/forgot-password")
 def forgot_password(
     recovery_data: PasswordRecoveryRequest,
     db: Session = Depends(get_db),
+    locale: str = Depends(get_locale),
 ):
     service.request_password_recovery(db, recovery_data.email)
-
     return {
-        "message": (
-            "Si el correo está registrado y verificado, "
-            "recibirás instrucciones para recuperar tu contraseña."
-        )
+        "message": PASSWORD_RESET_REQUESTED.text(locale),
+        "code": PASSWORD_RESET_REQUESTED.code,
     }
+
 
 @router.post("/reset-password")
 def reset_password(
     reset_data: PasswordResetRequest,
     db: Session = Depends(get_db),
+    locale: str = Depends(get_locale),
 ):
-    try:
-        service.reset_password(
-            db,
-            reset_data.token,
-            reset_data.new_password,
-        )
-
-        return {
-            "message": "Contraseña restablecida correctamente"
-        }
-
-    except ValueError as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(error),
-        ) from error
+    service.reset_password(db, reset_data.token, reset_data.new_password)
+    return {
+        "message": PASSWORD_RESET_SUCCESS.text(locale),
+        "code": PASSWORD_RESET_SUCCESS.code,
+    }
