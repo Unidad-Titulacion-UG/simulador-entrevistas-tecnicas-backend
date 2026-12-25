@@ -16,10 +16,13 @@ def register_user(
     db: Session = Depends(get_db),
     locale: str = Depends(get_locale),
 ):
-    user, message = service.create_user(db, user_data)
+    user, message, email_sent, email_message = service.create_user(db, user_data)
     return UserMessageResponse(
         message=message.text(locale),
         code=message.code,
+        email_sent=email_sent,
+        email_message=email_message.text(locale),
+        email_code=email_message.code,
         user=UserResponse.model_validate(user),
     )
 

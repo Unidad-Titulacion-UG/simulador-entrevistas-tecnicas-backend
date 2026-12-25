@@ -4,10 +4,11 @@ from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.email import create_email_html, send_email
+from app.core.email import create_email_html, send_email, send_verification_email
 from app.core.messages import (
     AppError,
-    AUTH_EMAIL_NOT_VERIFIED,
+    AUTH_EMAIL_NOT_VERIFIED_RESEND_FAILED,
+    AUTH_EMAIL_NOT_VERIFIED_RESENT,
     AUTH_INVALID_CREDENTIALS,
     EMAIL_ALREADY_VERIFIED,
     EMAIL_VERIFICATION_INVALID,
@@ -38,7 +39,13 @@ def authenticate_user(db: Session, username: str, password: str) -> str:
         raise AppError(AUTH_INVALID_CREDENTIALS)
 
     if not user.is_email_verified:
-        raise AppError(AUTH_EMAIL_NOT_VERIFIED)
+        email_sent = send_verification_email(user.id, user.name, user.email)
+        message = (
+            AUTH_EMAIL_NOT_VERIFIED_RESENT
+            if email_sent
+            else AUTH_EMAIL_NOT_VERIFIED_RESEND_FAILED
+        )
+        raise AppError(message, {"email_sent": email_sent})
 
     user.last_login_at = datetime.now(UTC)
     db.commit()

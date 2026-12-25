@@ -84,4 +84,6 @@ Ejemplo de respuesta de error:
 }
 ```
 
-El registro exitoso (`POST /users`) devuelve `message`, `code` y `user`. Si el correo de verificación no puede enviarse, la cuenta se crea igualmente y `code` es `USER_CREATED_EMAIL_PENDING` para que el frontend informe al usuario sin bloquear el registro.
+El registro exitoso (`POST /users`) devuelve `message` y `code` para la creación de la cuenta, `email_sent`, `email_message` y `email_code` para el resultado del envío del correo, y `user`. Si el correo no puede enviarse, la cuenta se crea igualmente y `email_code` es `USER_VERIFICATION_EMAIL_FAILED`.
+
+Cuando un usuario con correo sin verificar intenta iniciar sesión (`POST /auth/login`), el backend reenvía un correo de verificación nuevo y responde `401` sin token de acceso: `AUTH_EMAIL_NOT_VERIFIED_RESENT` si el envío salió bien o `AUTH_EMAIL_NOT_VERIFIED_RESEND_FAILED` si volvió a fallar (ambos incluyen `email_sent`). El acceso solo se habilita tras confirmar el correo en `/verify-email`.

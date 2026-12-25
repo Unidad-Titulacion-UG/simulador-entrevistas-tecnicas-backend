@@ -6,6 +6,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from app.core.config import settings
+from app.core.security import create_email_verification_token
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 TOKEN_FILE = BASE_DIR / "credentials" / "token.json"
@@ -220,3 +221,41 @@ def send_email(
         userId="me",
         body={"raw": encoded_message},
     ).execute()
+
+
+def send_verification_email(user_id: int, name: str, email: str) -> bool:
+    token = create_email_verification_token(user_id)
+    verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+
+    try:
+        send_email(
+            to_email=email,
+            subject="Confirma tu correo electrónico",
+            body=(
+                f"Hola, {name}:\n\n"
+                "Gracias por registrarte en Simulador de Entrevistas Técnicas.\n\n"
+                "Para confirmar tu dirección de correo electrónico, "
+                "ingresa al siguiente enlace:\n\n"
+                f"{verification_url}\n\n"
+                "Este enlace expirará en 24 horas.\n\n"
+                "Si no realizaste este registro, puedes ignorar este mensaje."
+            ),
+            html_body=create_email_html(
+                title="Confirma tu correo electrónico",
+                greeting=name,
+                message=(
+                    "Gracias por registrarte. Confirma tu dirección de "
+                    "correo electrónico para completar tu registro."
+                ),
+                button_text="Confirmar correo electrónico",
+                button_url=verification_url,
+                expiration="Este enlace expirará en 24 horas.",
+                notice=(
+                    "Si no realizaste este registro, puedes ignorar "
+                    "este mensaje."
+                ),
+            ),
+        )
+        return True
+    except Exception:
+        return False
