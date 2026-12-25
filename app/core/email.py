@@ -1,32 +1,67 @@
 import base64
 from email.message import EmailMessage
 from html import escape
-from pathlib import Path
+import logging
+from threading import Lock
+from typing import Any
+
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+
 from app.core.config import settings
 from app.core.security import create_email_verification_token
 
-BASE_DIR = Path(__file__).resolve().parents[2]
-TOKEN_FILE = BASE_DIR / "credentials" / "token.json"
+logger = logging.getLogger(__name__)
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.send"]
 
-def get_gmail_service():
-    credentials = Credentials.from_authorized_user_file(
-        TOKEN_FILE,
-        SCOPES,
+_service_lock = Lock()
+_cached_credentials: Credentials | None = None
+_cached_service: Any | None = None
+
+
+def _get_refreshable_credentials() -> Credentials:
+    if _cached_credentials and _cached_credentials.valid and _cached_credentials.token:
+        return _cached_credentials
+
+    credentials = Credentials(
+        token=None,
+        refresh_token=settings.GMAIL_REFRESH_TOKEN,
+        client_id=settings.GMAIL_CLIENT_ID,
+        client_secret=settings.GMAIL_CLIENT_SECRET,
+        token_uri=settings.GMAIL_TOKEN_URI,
+        scopes=SCOPES,
     )
 
-    if credentials.expired and credentials.refresh_token:
+    try:
         credentials.refresh(Request())
-        TOKEN_FILE.write_text(
-            credentials.to_json(),
-            encoding="utf-8",
+    except RefreshError as error:
+        logger.error(
+            "No se pudo renovar el access token de Gmail; revisa GMAIL_REFRESH_TOKEN: %s",
+            error,
         )
+        raise
 
-    return build("gmail", "v1", credentials=credentials)
+    return credentials
+
+
+def get_gmail_service():
+    global _cached_credentials, _cached_service
+
+    with _service_lock:
+        if _cached_service is not None and _cached_credentials and _cached_credentials.valid:
+            return _cached_service
+
+        _cached_credentials = _get_refreshable_credentials()
+        _cached_service = build(
+            "gmail",
+            "v1",
+            credentials=_cached_credentials,
+            cache_discovery=False,
+        )
+        return _cached_service
 
 def create_email_html(
     title: str,
