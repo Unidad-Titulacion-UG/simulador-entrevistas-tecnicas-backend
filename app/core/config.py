@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int
     GMAIL_SENDER: str
     GMAIL_SENDER_NAME: str
+    GMAIL_CLIENT_ID: str = ""
+    GMAIL_CLIENT_SECRET: str = ""
+    GMAIL_REFRESH_TOKEN: str = ""
+    GMAIL_TOKEN_URI: str = "https://oauth2.googleapis.com/token"
 
     model_config = SettingsConfigDict(
         env_file=".env",
