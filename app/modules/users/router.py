@@ -1,44 +1,30 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
+from app.core.i18n import get_locale
 from app.db.database import get_db
 from app.modules.auth.dependencies import require_role
 from app.modules.users import service
-from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
+from app.modules.users.schemas import UserCreate, UserMessageResponse, UserResponse, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
-def build_service_error(error: ValueError) -> HTTPException:
-    detail = str(error)
-    status_code = (
-        status.HTTP_404_NOT_FOUND
-        if "no encontrado" in detail
-        else status.HTTP_409_CONFLICT
-    )
-    return HTTPException(status_code=status_code, detail=detail)
-
-
-@router.post(
-    "",
-    response_model=UserResponse,
-    status_code=status.HTTP_201_CREATED,
-)
+@router.post("", response_model=UserMessageResponse, status_code=status.HTTP_201_CREATED)
 def register_user(
     user_data: UserCreate,
     db: Session = Depends(get_db),
+    locale: str = Depends(get_locale),
 ):
-    try:
-        return service.create_user(db, user_data)
-    except ValueError as error:
-        raise build_service_error(error) from error
+    user, message = service.create_user(db, user_data)
+    return UserMessageResponse(
+        message=message.text(locale),
+        code=message.code,
+        user=UserResponse.model_validate(user),
+    )
 
 
-@router.get(
-    "",
-    response_model=list[UserResponse],
-    dependencies=[Depends(require_role("admin"))],
-)
+@router.get("", response_model=list[UserResponse], dependencies=[Depends(require_role("admin"))])
 def list_users(db: Session = Depends(get_db)):
     return service.get_users(db)
 
@@ -49,10 +35,7 @@ def list_users(db: Session = Depends(get_db)):
     dependencies=[Depends(require_role("admin"))],
 )
 def get_user(user_id: int, db: Session = Depends(get_db)):
-    try:
-        return service.get_user(db, user_id)
-    except ValueError as error:
-        raise build_service_error(error) from error
+    return service.get_user(db, user_id)
 
 
 @router.patch(
@@ -60,15 +43,8 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
     response_model=UserResponse,
     dependencies=[Depends(require_role("admin"))],
 )
-def update_user(
-    user_id: int,
-    user_data: UserUpdate,
-    db: Session = Depends(get_db),
-):
-    try:
-        return service.update_user(db, user_id, user_data)
-    except ValueError as error:
-        raise build_service_error(error) from error
+def update_user(user_id: int, user_data: UserUpdate, db: Session = Depends(get_db)):
+    return service.update_user(db, user_id, user_data)
 
 
 @router.delete(
@@ -77,7 +53,4 @@ def update_user(
     dependencies=[Depends(require_role("admin"))],
 )
 def delete_user(user_id: int, db: Session = Depends(get_db)):
-    try:
-        service.delete_user(db, user_id)
-    except ValueError as error:
-        raise build_service_error(error) from error
+    service.delete_user(db, user_id)

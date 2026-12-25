@@ -66,3 +66,22 @@ La documentación interactiva está disponible en `http://localhost:8000/docs`.
 - `GET /interviews/{interview_id}` — detalle de entrevista, solo administrador.
 - `PATCH /interviews/{interview_id}` — actualización de entrevista, solo administrador.
 - `DELETE /interviews/{interview_id}` — eliminación lógica, solo administrador.
+
+## Mensajes e idioma
+
+La API devuelve mensajes específicos de negocio en `detail` (y un `code` estable) para guiar al usuario. El idioma se selecciona con la cabecera `Accept-Language` (`es` por defecto, `en` disponible):
+
+```http
+Accept-Language: en
+```
+
+Ejemplo de respuesta de error:
+
+```json
+{
+  "detail": "The username is already registered. Choose a different username.",
+  "code": "USER_USERNAME_EXISTS"
+}
+```
+
+El registro exitoso (`POST /users`) devuelve `message`, `code` y `user`. Si el correo de verificación no puede enviarse, la cuenta se crea igualmente y `code` es `USER_CREATED_EMAIL_PENDING` para que el frontend informe al usuario sin bloquear el registro.
