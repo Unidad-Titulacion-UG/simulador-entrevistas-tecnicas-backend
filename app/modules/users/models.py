@@ -18,6 +18,11 @@ class User(Base):
         nullable=True,
     )
 
+    email_verification_token_hash: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+    )
+
     role: Mapped[str] = mapped_column(
         String(20),
         nullable=False,
