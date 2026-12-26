@@ -16,6 +16,17 @@ def hash_password(password: str) -> str:
 def verify_password(password: str, hashed_password: str) -> bool:
     return password_hash.verify(password, hashed_password)
 
+def validate_password_strength(value: str) -> str:
+    if (
+        len(value) < 8
+        or not any(char.isupper() for char in value)
+        or not any(char.islower() for char in value)
+        or not any(char.isdigit() for char in value)
+        or not any(char in "!@#$%^&*" for char in value)
+    ):
+        raise ValueError("password_weak")
+    return value
+
 def create_access_token(subject: str) -> str:
     expires_at = datetime.now(UTC) + timedelta(
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES

@@ -204,6 +204,12 @@ def describe_validation_errors(errors: list[dict], locale: str) -> list[str]:
                 if locale == "es"
                 else f"{label} must be at most {limit} {char_word} long."
             )
+        elif error_type == "value_error" and field_key in {"password", "new_password"}:
+            text = (
+                "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial (!@#$%^&*)."
+                if locale == "es"
+                else "The password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character (!@#$%^&*)."
+            )
         elif error_type == "value_error" and field_key == "email":
             text = (
                 "Ingresa un correo electrónico válido (por ejemplo, nombre@dominio.com)."
