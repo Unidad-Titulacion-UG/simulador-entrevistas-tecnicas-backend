@@ -11,7 +11,6 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
 from app.core.config import settings
-from app.core.security import create_email_verification_token
 
 logger = logging.getLogger(__name__)
 
@@ -258,8 +257,7 @@ def send_email(
     ).execute()
 
 
-def send_verification_email(user_id: int, name: str, email: str) -> bool:
-    token = create_email_verification_token(user_id)
+def send_verification_email(name: str, email: str, token: str) -> bool:
     verification_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
 
     try:

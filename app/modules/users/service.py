@@ -10,7 +10,11 @@ from app.core.messages import (
     USER_VERIFICATION_EMAIL_FAILED,
     USER_VERIFICATION_EMAIL_SENT,
 )
-from app.core.security import hash_password
+from app.core.security import (
+    create_email_verification_token,
+    hash_email_verification_token,
+    hash_password,
+)
 from app.modules.users import repository
 from app.modules.users.models import User
 from app.modules.users.schemas import UserCreate, UserUpdate
@@ -31,10 +35,12 @@ def create_user(db: Session, user_data: UserCreate):
         },
     )
 
+    token = create_email_verification_token(user.id)
+    user.email_verification_token_hash = hash_email_verification_token(token)
     db.commit()
     db.refresh(user)
 
-    email_sent = send_verification_email(user.id, user.name, user.email)
+    email_sent = send_verification_email(user.name, user.email, token)
     email_message = USER_VERIFICATION_EMAIL_SENT if email_sent else USER_VERIFICATION_EMAIL_FAILED
     return user, USER_CREATED, email_sent, email_message
 

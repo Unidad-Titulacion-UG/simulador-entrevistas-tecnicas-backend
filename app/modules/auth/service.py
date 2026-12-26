@@ -19,7 +19,9 @@ from app.core.messages import (
 )
 from app.core.security import (
     create_access_token,
+    create_email_verification_token,
     create_password_reset_token,
+    hash_email_verification_token,
     hash_reset_token,
     verify_email_verification_token,
     verify_password,
@@ -39,7 +41,11 @@ def authenticate_user(db: Session, username: str, password: str) -> str:
         raise AppError(AUTH_INVALID_CREDENTIALS)
 
     if not user.is_email_verified:
-        email_sent = send_verification_email(user.id, user.name, user.email)
+        token = create_email_verification_token(user.id)
+        user.email_verification_token_hash = hash_email_verification_token(token)
+        db.commit()
+
+        email_sent = send_verification_email(user.name, user.email, token)
         message = (
             AUTH_EMAIL_NOT_VERIFIED_RESENT
             if email_sent
@@ -60,13 +66,17 @@ def verify_user_email(db: Session, token: str) -> None:
         raise AppError(EMAIL_VERIFICATION_INVALID) from error
 
     user = repository.get_user_by_id(db, user_id)
-    if not user:
+    if not user or not user.email_verification_token_hash or not hmac.compare_digest(
+        user.email_verification_token_hash,
+        hash_email_verification_token(token),
+    ):
         raise AppError(EMAIL_VERIFICATION_INVALID)
 
     if user.is_email_verified:
         raise AppError(EMAIL_ALREADY_VERIFIED)
 
     user.is_email_verified = True
+    user.email_verification_token_hash = None
     db.commit()
 
 

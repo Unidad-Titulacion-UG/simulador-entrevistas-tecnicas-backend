@@ -1,9 +1,12 @@
 from datetime import UTC, datetime, timedelta
-import jwt
 import hashlib
-from pwdlib import PasswordHash
-from app.core.config import settings
+import uuid
+
+import jwt
 from fastapi import HTTPException, status
+from pwdlib import PasswordHash
+
+from app.core.config import settings
 
 password_hash = PasswordHash.recommended()
 
@@ -65,6 +68,7 @@ def create_email_verification_token(user_id: int) -> str:
     payload = {
         "sub": str(user_id),
         "purpose": "email_verification",
+        "jti": uuid.uuid4().hex,
         "exp": expires_at,
     }
 
@@ -134,4 +138,8 @@ def verify_password_reset_token(token: str) -> int:
         ) from error
 
 def hash_reset_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def hash_email_verification_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
