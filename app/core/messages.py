@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+﻿from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -76,6 +76,24 @@ AUTH_EMAIL_NOT_VERIFIED_RESEND_FAILED = Message(
     es="Tu correo aún no está verificado y no pudimos reenviar el correo en este momento. Intenta iniciar sesión de nuevo más tarde o contacta al administrador.",
     en="Your email is not verified yet and we could not resend the verification email right now. Try signing in again later or contact an administrator.",
 )
+AUTH_TOKEN_INVALID = Message(
+    code="AUTH_TOKEN_INVALID",
+    status_code=401,
+    es="Tu sesión no es válida o ha expirado. Inicia sesión de nuevo.",
+    en="Your session is invalid or has expired. Sign in again.",
+)
+AUTH_USER_NOT_FOUND = Message(
+    code="AUTH_USER_NOT_FOUND",
+    status_code=401,
+    es="No se encontró una cuenta asociada a esta sesión. Inicia sesión de nuevo.",
+    en="No account was found for this session. Sign in again.",
+)
+AUTH_FORBIDDEN = Message(
+    code="AUTH_FORBIDDEN",
+    status_code=403,
+    es="No tienes permisos para realizar esta acción.",
+    en="You do not have permission to perform this action.",
+)
 EMAIL_VERIFIED = Message(
     code="EMAIL_VERIFIED",
     status_code=200,
@@ -118,112 +136,202 @@ PASSWORD_RESET_SAME = Message(
     es="La nueva contraseña debe ser diferente a la contraseña actual.",
     en="The new password must be different from the current password.",
 )
-AUTH_TOKEN_INVALID = Message(
-    code="AUTH_TOKEN_INVALID",
-    status_code=401,
-    es="Tu sesión ha expirado o no es válida. Inicia sesión de nuevo para continuar.",
-    en="Your session has expired or is invalid. Sign in again to continue.",
+
+# Questions
+QUESTION_NOT_FOUND = Message(
+    code="QUESTION_NOT_FOUND",
+    status_code=404,
+    es="No se encontró la pregunta solicitada.",
+    en="The requested question was not found.",
 )
-AUTH_USER_NOT_FOUND = Message(
-    code="AUTH_USER_NOT_FOUND",
-    status_code=401,
-    es="No encontramos la cuenta asociada a tu sesión. Inicia sesión de nuevo o crea una cuenta.",
-    en="We could not find the account linked to your session. Sign in again or create an account.",
+QUESTION_CREATED = Message(
+    code="QUESTION_CREATED",
+    status_code=201,
+    es="Pregunta creada correctamente en estado Borrador.",
+    en="Question created successfully as a draft.",
 )
-AUTH_FORBIDDEN = Message(
-    code="AUTH_FORBIDDEN",
-    status_code=403,
-    es="No tienes permisos para realizar esta acción. Si crees que es un error, contacta al administrador.",
-    en="You do not have permission to perform this action. If you think this is a mistake, contact an administrator.",
+QUESTION_UPDATED = Message(
+    code="QUESTION_UPDATED",
+    status_code=200,
+    es="Pregunta actualizada correctamente.",
+    en="Question updated successfully.",
+)
+QUESTION_DUPLICATED = Message(
+    code="QUESTION_DUPLICATED",
+    status_code=201,
+    es="Pregunta duplicada correctamente en estado Borrador.",
+    en="Question duplicated successfully as a draft.",
+)
+QUESTION_PUBLISHED = Message(
+    code="QUESTION_PUBLISHED",
+    status_code=200,
+    es="Pregunta publicada correctamente.",
+    en="Question published successfully.",
+)
+QUESTION_DEACTIVATED = Message(
+    code="QUESTION_DEACTIVATED",
+    status_code=200,
+    es="Pregunta desactivada correctamente.",
+    en="Question deactivated successfully.",
+)
+QUESTION_DELETED = Message(
+    code="QUESTION_DELETED",
+    status_code=200,
+    es="Pregunta eliminada correctamente.",
+    en="Question deleted successfully.",
+)
+QUESTION_RESTORED = Message(
+    code="QUESTION_RESTORED",
+    status_code=200,
+    es="Pregunta restaurada correctamente.",
+    en="Question restored successfully.",
+)
+QUESTION_INVALID_STATUS = Message(
+    code="QUESTION_INVALID_STATUS",
+    status_code=400,
+    es="El estado de la pregunta no es válido.",
+    en="The question status is not valid.",
+)
+QUESTION_NOT_PUBLISHABLE = Message(
+    code="QUESTION_NOT_PUBLISHABLE",
+    status_code=400,
+    es="La pregunta no cumple con los requisitos obligatorios para publicarse. Completa el título, el enunciado, la explicación, el tiempo límite y el puntaje total.",
+    en="The question does not meet the required fields to be published. Complete the title, statement, explanation, time limit, and total score.",
+)
+QUESTION_INVALID_CONFIGURATION = Message(
+    code="QUESTION_INVALID_CONFIGURATION",
+    status_code=400,
+    es="La configuración de la pregunta no es válida para su tipo. Revisa las opciones, las respuestas correctas y la distribución del puntaje.",
+    en="The question configuration is not valid for its type. Check the options, the correct answers, and the score distribution.",
 )
 
-# Generic
+VALIDATION_ERROR = Message(
+    code="VALIDATION_ERROR",
+    status_code=400,
+    es="Los datos enviados no son válidos. Revisa la información e inténtalo de nuevo.",
+    en="The submitted data is not valid. Check the information and try again.",
+)
 INTERNAL_ERROR = Message(
     code="INTERNAL_ERROR",
     status_code=500,
-    es="Ocurrió un error interno. Inténtalo de nuevo en unos momentos.",
-    en="An internal error occurred. Please try again in a moment.",
-)
-VALIDATION_ERROR = Message(
-    code="VALIDATION_ERROR",
-    status_code=422,
-    es="Revisa los datos del formulario y corrige los campos indicados.",
-    en="Review the form details and correct the indicated fields.",
+    es="Ocurrió un error interno. Inténtalo de nuevo más tarde.",
+    en="An internal error occurred. Please try again later.",
 )
 
-FIELD_LABELS = {
-    "name": ("Nombre", "Name"),
-    "last_name": ("Apellidos", "Last name"),
-    "username": ("Nombre de usuario", "Username"),
-    "email": ("Correo electrónico", "Email address"),
-    "password": ("Contraseña", "Password"),
-    "new_password": ("Nueva contraseña", "New password"),
-    "token": ("Enlace", "Link"),
-    "role": ("Rol", "Role"),
+FIELD_NAMES = {
+    "es": {
+        "name": "nombre",
+        "last_name": "apellido",
+        "username": "nombre de usuario",
+        "email": "correo electrónico",
+        "password": "contraseña",
+        "current_password": "contraseña actual",
+        "new_password": "nueva contraseña",
+        "token": "enlace",
+        "title": "título",
+        "statement": "enunciado",
+        "area": "área",
+        "difficulty": "nivel de dificultad",
+        "question_type": "tipo de pregunta",
+        "time_limit_seconds": "tiempo límite",
+        "total_score": "puntaje total",
+        "explanation": "explicación",
+        "configuration": "configuración",
+    },
+    "en": {
+        "name": "name",
+        "last_name": "last name",
+        "username": "username",
+        "email": "email",
+        "password": "password",
+        "current_password": "current password",
+        "new_password": "new password",
+        "token": "link",
+        "title": "title",
+        "statement": "statement",
+        "area": "area",
+        "difficulty": "difficulty level",
+        "question_type": "question type",
+        "time_limit_seconds": "time limit",
+        "total_score": "total score",
+        "explanation": "explanation",
+        "configuration": "configuration",
+    },
+}
+
+FIELD_LIMITS = {
+    "name": (1, 100),
+    "last_name": (1, 100),
+    "username": (3, 50),
+    "email": (1, 255),
+    "password": (8, 128),
+    "current_password": (8, 128),
+    "new_password": (8, 128),
+    "title": (1, 200),
 }
 
 
 def describe_validation_errors(errors: list[dict], locale: str) -> list[str]:
     messages: list[str] = []
-
     for error in errors:
-        field = error.get("loc", ("body",))[-1]
-        field_key = str(field)
-        label = FIELD_LABELS.get(field_key, (field_key, field_key))[0 if locale == "es" else 1]
-        error_type = error.get("type", "")
-        ctx = error.get("ctx", {})
+        loc = [part for part in error.get("loc", []) if part != "body"]
+        field_key = str(loc[-1]) if loc and isinstance(loc[-1], str) else ""
+        field = FIELD_NAMES.get(locale, FIELD_NAMES["es"]).get(field_key, field_key)
+        err_type = error.get("type", "")
+        ctx = error.get("ctx") or {}
 
-        if error_type == "missing":
-            text = (
-                f"El campo {label} es obligatorio."
-                if locale == "es"
-                else f"{label} is required."
+        if err_type == "missing":
+            messages.append(
+                f"El campo {field} es obligatorio." if locale == "es" else f"The {field} field is required."
             )
-        elif error_type == "string_too_short":
-            limit = ctx.get("min_length", 1)
-            noun = "carácter" if locale == "es" and limit == 1 else "caracteres"
-            char_word = "character" if locale == "en" and limit == 1 else "characters"
-            if field_key in {"password", "new_password"}:
-                text = (
-                    f"La contraseña debe tener al menos {limit} {noun}."
+        elif err_type in {"string_too_short", "string_too_long"} and field_key in FIELD_LIMITS:
+            min_len, max_len = FIELD_LIMITS[field_key]
+            if err_type == "string_too_short":
+                messages.append(
+                    f"El campo {field} debe tener al menos {min_len} caracteres."
                     if locale == "es"
-                    else f"The password must be at least {limit} {char_word} long."
+                    else f"The {field} field must be at least {min_len} characters long."
                 )
             else:
-                text = (
-                    f"{label} debe tener al menos {limit} {noun}."
+                messages.append(
+                    f"El campo {field} no puede superar los {max_len} caracteres."
                     if locale == "es"
-                    else f"{label} must be at least {limit} {char_word} long."
+                    else f"The {field} field cannot exceed {max_len} characters."
                 )
-        elif error_type == "string_too_long":
-            limit = ctx.get("max_length", 1)
-            noun = "carácter" if locale == "es" and limit == 1 else "caracteres"
-            char_word = "character" if locale == "en" and limit == 1 else "characters"
-            text = (
-                f"{label} no debe superar {limit} {noun}."
+        elif err_type == "value_error" and "email" in str(ctx.get("reason", "")).lower():
+            messages.append(
+                "Ingresa un correo electrónico válido."
                 if locale == "es"
-                else f"{label} must be at most {limit} {char_word} long."
+                else "Enter a valid email address."
             )
-        elif error_type == "value_error" and field_key in {"password", "new_password"}:
-            text = (
+        elif err_type == "value_error" and "password_weak" in str(error.get("msg", "")):
+            messages.append(
                 "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial (!@#$%^&*)."
                 if locale == "es"
-                else "The password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character (!@#$%^&*)."
+                else "Password must have at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character (!@#$%^&*)."
             )
-        elif error_type == "value_error" and field_key == "email":
-            text = (
-                "Ingresa un correo electrónico válido (por ejemplo, nombre@dominio.com)."
-                if locale == "es"
-                else "Enter a valid email address (for example, name@example.com)."
-            )
+        elif err_type == "value_error" and "question_area_invalid" in str(error.get("msg", "")):
+            messages.append("El área seleccionada no es válida." if locale == "es" else "The selected area is not valid.")
+        elif err_type == "value_error" and "question_difficulty_invalid" in str(error.get("msg", "")):
+            messages.append("El nivel de dificultad seleccionado no es válido." if locale == "es" else "The selected difficulty level is not valid.")
+        elif err_type == "value_error" and "question_type_invalid" in str(error.get("msg", "")):
+            messages.append("El tipo de pregunta seleccionado no es válido." if locale == "es" else "The selected question type is not valid.")
+        elif err_type in {"greater_than", "greater_than_equal"}:
+            limit = ctx.get("gt", ctx.get("ge", 0))
+            if locale == "es":
+                messages.append(
+                    f"El campo {field} debe ser mayor que {limit}."
+                    if err_type == "greater_than"
+                    else f"El campo {field} debe ser mayor o igual a {limit}."
+                )
+            else:
+                messages.append(
+                    f"The {field} field must be greater than {limit}."
+                    if err_type == "greater_than"
+                    else f"The {field} field must be greater than or equal to {limit}."
+                )
         else:
-            text = (
-                f"El valor de {label} no es válido."
-                if locale == "es"
-                else f"The value for {label} is invalid."
+            messages.append(
+                f"El campo {field} no es válido." if locale == "es" else f"The {field} field is not valid."
             )
-
-        if text not in messages:
-            messages.append(text)
-
-    return messages
+    return list(dict.fromkeys(messages))
