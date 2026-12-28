@@ -15,6 +15,7 @@ from app.modules.auth.schemas import (
     LoginRequest,
     PasswordRecoveryRequest,
     PasswordResetRequest,
+    PasswordResetTokenRequest,
     TokenResponse,
 )
 from app.modules.users.models import User
@@ -65,6 +66,15 @@ def forgot_password(
         "message": PASSWORD_RESET_REQUESTED.text(locale),
         "code": PASSWORD_RESET_REQUESTED.code,
     }
+
+
+@router.post("/verify-reset-token")
+def verify_reset_token(
+    reset_token: PasswordResetTokenRequest,
+    db: Session = Depends(get_db),
+):
+    service.validate_reset_token(db, reset_token.token)
+    return {"valid": True}
 
 
 @router.post("/reset-password")

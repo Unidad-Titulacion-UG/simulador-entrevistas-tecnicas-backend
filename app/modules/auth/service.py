@@ -28,6 +28,7 @@ from app.core.security import (
     verify_password_reset_token,
 )
 from app.modules.users import repository
+from app.modules.users.models import User
 
 
 def authenticate_user(db: Session, username: str, password: str) -> str:
@@ -124,7 +125,7 @@ def request_password_recovery(db: Session, email: str) -> None:
         return
 
 
-def reset_password(db: Session, token: str, new_password: str) -> None:
+def get_valid_reset_user(db: Session, token: str) -> User:
     try:
         user_id = verify_password_reset_token(token)
     except Exception as error:
@@ -135,6 +136,16 @@ def reset_password(db: Session, token: str, new_password: str) -> None:
         user.password_reset_token_hash, hash_reset_token(token)
     ):
         raise AppError(PASSWORD_RESET_INVALID)
+
+    return user
+
+
+def validate_reset_token(db: Session, token: str) -> None:
+    get_valid_reset_user(db, token)
+
+
+def reset_password(db: Session, token: str, new_password: str) -> None:
+    user = get_valid_reset_user(db, token)
 
     from app.core.security import hash_password
 

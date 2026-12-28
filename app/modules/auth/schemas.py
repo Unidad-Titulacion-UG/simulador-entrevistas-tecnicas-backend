@@ -16,6 +16,9 @@ class EmailVerificationRequest(BaseModel):
 class PasswordRecoveryRequest(BaseModel):
     email: EmailStr
 
+class PasswordResetTokenRequest(BaseModel):
+    token: str = Field(min_length=1)
+
 class PasswordResetRequest(BaseModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
