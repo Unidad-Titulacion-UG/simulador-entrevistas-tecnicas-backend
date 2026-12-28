@@ -116,6 +116,7 @@ def create_password_reset_token(user_id: int) -> str:
     payload = {
         "sub": str(user_id),
         "purpose": "password_reset",
+        "jti": uuid.uuid4().hex,
         "exp": expires_at,
     }
 
