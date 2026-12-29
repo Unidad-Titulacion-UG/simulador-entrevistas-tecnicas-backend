@@ -26,6 +26,10 @@ class UserUpdate(BaseModel):
     role: Literal["admin", "student"] | None = None
 
 
+class UserStatusUpdate(BaseModel):
+    is_active: bool
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -39,6 +43,7 @@ class UserResponse(BaseModel):
     last_login_at: datetime | None
     created_at: datetime
     updated_at: datetime
+    deleted_at: datetime | None
 
 
 class UserMessageResponse(BaseModel):

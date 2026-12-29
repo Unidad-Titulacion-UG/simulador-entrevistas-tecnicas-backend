@@ -1,8 +1,11 @@
+from datetime import UTC, datetime
+
 from sqlalchemy.orm import Session
 
 from app.core.email import send_verification_email
 from app.core.messages import (
     AppError,
+    USER_CANNOT_DISABLE_SELF,
     USER_CREATED,
     USER_EMAIL_EXISTS,
     USER_NOT_FOUND,
@@ -46,7 +49,7 @@ def create_user(db: Session, user_data: UserCreate):
 
 
 def get_user(db: Session, user_id: int) -> User:
-    user = repository.get_user_by_id(db, user_id)
+    user = repository.get_user_by_id(db, user_id, include_deleted=True)
     if not user:
         raise AppError(USER_NOT_FOUND)
     return user
@@ -71,7 +74,15 @@ def update_user(db: Session, user_id: int, user_data: UserUpdate) -> User:
     return updated_user
 
 
-def delete_user(db: Session, user_id: int) -> None:
-    user = get_user(db, user_id)
-    repository.soft_delete_user(db, user)
+def update_user_status(db: Session, user_id: int, is_active: bool, current_user_id: int) -> User:
+    user = repository.get_user_by_id(db, user_id, include_deleted=True)
+    if not user:
+        raise AppError(USER_NOT_FOUND)
+    if not is_active and user.id == current_user_id:
+        raise AppError(USER_CANNOT_DISABLE_SELF)
+    user.deleted_at = None if is_active else datetime.now(UTC)
+    db.flush()
     db.commit()
+    db.refresh(user)
+    return user
+

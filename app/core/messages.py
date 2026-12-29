@@ -38,6 +38,12 @@ USER_NOT_FOUND = Message(
     es="No se encontró el usuario solicitado.",
     en="The requested user was not found.",
 )
+USER_CANNOT_DISABLE_SELF = Message(
+    code="USER_CANNOT_DISABLE_SELF",
+    status_code=400,
+    es="No puedes deshabilitar tu propia cuenta.",
+    en="You cannot disable your own account.",
+)
 USER_CREATED = Message(
     code="USER_CREATED",
     status_code=201,

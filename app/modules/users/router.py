@@ -5,7 +5,13 @@ from app.core.i18n import get_locale
 from app.db.database import get_db
 from app.modules.auth.dependencies import require_role
 from app.modules.users import service
-from app.modules.users.schemas import UserCreate, UserMessageResponse, UserResponse, UserUpdate
+from app.modules.users.schemas import (
+    UserCreate,
+    UserMessageResponse,
+    UserResponse,
+    UserStatusUpdate,
+    UserUpdate,
+)
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -50,10 +56,14 @@ def update_user(user_id: int, user_data: UserUpdate, db: Session = Depends(get_d
     return service.update_user(db, user_id, user_data)
 
 
-@router.delete(
-    "/{user_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[Depends(require_role("admin"))],
+@router.patch(
+    "/{user_id}/status",
+    response_model=UserResponse,
 )
-def delete_user(user_id: int, db: Session = Depends(get_db)):
-    service.delete_user(db, user_id)
+def update_user_status(
+    user_id: int,
+    status_data: UserStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_role("admin")),
+):
+    return service.update_user_status(db, user_id, status_data.is_active, current_user.id)
