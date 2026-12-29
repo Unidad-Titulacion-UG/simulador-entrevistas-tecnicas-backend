@@ -3,11 +3,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.modules.users.models import User
 
-def get_user_by_id(db: Session, user_id: int) -> User | None:
-    statement = select(User).where(
-        User.id == user_id,
-        User.deleted_at.is_(None),
-    )
+def get_user_by_id(db: Session, user_id: int, include_deleted: bool = False) -> User | None:
+    statement = select(User).where(User.id == user_id)
+    if not include_deleted:
+        statement = statement.where(User.deleted_at.is_(None))
     return db.scalar(statement)
 
 def get_user_by_username(db: Session, username: str) -> User | None:
@@ -25,11 +24,7 @@ def get_user_by_email(db: Session, email: str) -> User | None:
     return db.scalar(statement)
 
 def get_users(db: Session) -> list[User]:
-    statement = (
-        select(User)
-        .where(User.deleted_at.is_(None))
-        .order_by(User.id)
-    )
+    statement = select(User).order_by(User.id)
     return list(db.scalars(statement).all())
 
 def create_user(db: Session, user_data: dict) -> User:
