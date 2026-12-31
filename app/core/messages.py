@@ -50,6 +50,18 @@ USER_CANNOT_DELETE_SELF = Message(
     es="No puedes eliminar tu propia cuenta.",
     en="You cannot delete your own account.",
 )
+USER_CANNOT_CHANGE_OWN_ROLE = Message(
+    code="USER_CANNOT_CHANGE_OWN_ROLE",
+    status_code=400,
+    es="No puedes cambiar el rol de tu propia cuenta.",
+    en="You cannot change your own account role.",
+)
+USER_LAST_ACTIVE_ADMIN_REQUIRED = Message(
+    code="USER_LAST_ACTIVE_ADMIN_REQUIRED",
+    status_code=400,
+    es="No se puede deshabilitar o eliminar la única cuenta de administrador activa.",
+    en="The only active administrator account cannot be disabled or deleted.",
+)
 USER_DELETED = Message(
     code="USER_DELETED",
     status_code=200,
