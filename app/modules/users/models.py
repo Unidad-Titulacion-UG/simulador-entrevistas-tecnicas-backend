@@ -1,5 +1,5 @@
-from datetime import datetime
-from sqlalchemy import Boolean, DateTime, Integer, String, text, func
+﻿from datetime import datetime
+from sqlalchemy import Boolean, DateTime, Integer, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db.database import Base
 
@@ -33,6 +33,12 @@ class User(Base):
         Boolean,
         nullable=False,
         server_default=text("false"),
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        server_default=text("true"),
     )
 
     last_login_at: Mapped[datetime | None] = mapped_column(

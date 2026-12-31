@@ -40,6 +40,7 @@ class UserResponse(BaseModel):
     email: EmailStr
     role: str
     is_email_verified: bool
+    is_active: bool
     last_login_at: datetime | None
     created_at: datetime
     updated_at: datetime
@@ -52,4 +53,10 @@ class UserMessageResponse(BaseModel):
     email_sent: bool
     email_message: str
     email_code: str
+    user: UserResponse
+
+
+class UserActionResponse(BaseModel):
+    message: str
+    code: str
     user: UserResponse

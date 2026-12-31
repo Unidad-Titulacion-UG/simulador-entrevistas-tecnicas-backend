@@ -1,14 +1,15 @@
-from datetime import UTC, datetime
-
 from sqlalchemy.orm import Session
 
 from app.core.email import send_verification_email
 from app.core.messages import (
     AppError,
+    USER_CANNOT_DELETE_SELF,
     USER_CANNOT_DISABLE_SELF,
     USER_CREATED,
+    USER_DELETED,
     USER_EMAIL_EXISTS,
     USER_NOT_FOUND,
+    USER_RESTORED,
     USER_USERNAME_EXISTS,
     USER_VERIFICATION_EMAIL_FAILED,
     USER_VERIFICATION_EMAIL_SENT,
@@ -24,10 +25,10 @@ from app.modules.users.schemas import UserCreate, UserUpdate
 
 
 def create_user(db: Session, user_data: UserCreate):
-    if repository.get_user_by_username(db, user_data.username):
+    if repository.get_user_by_username(db, user_data.username, include_deleted=True, include_inactive=True):
         raise AppError(USER_USERNAME_EXISTS)
 
-    if repository.get_user_by_email(db, user_data.email):
+    if repository.get_user_by_email(db, user_data.email, include_deleted=True, include_inactive=True):
         raise AppError(USER_EMAIL_EXISTS)
 
     user = repository.create_user(
@@ -48,15 +49,15 @@ def create_user(db: Session, user_data: UserCreate):
     return user, USER_CREATED, email_sent, email_message
 
 
-def get_user(db: Session, user_id: int) -> User:
-    user = repository.get_user_by_id(db, user_id, include_deleted=True)
+def get_user(db: Session, user_id: int, include_deleted: bool = False) -> User:
+    user = repository.get_user_by_id(db, user_id, include_deleted=include_deleted, include_inactive=True)
     if not user:
         raise AppError(USER_NOT_FOUND)
     return user
 
 
-def get_users(db: Session) -> list[User]:
-    return repository.get_users(db)
+def get_users(db: Session, include_deleted: bool = False) -> list[User]:
+    return repository.get_users(db, include_deleted=include_deleted)
 
 
 def update_user(db: Session, user_id: int, user_data: UserUpdate) -> User:
@@ -64,7 +65,7 @@ def update_user(db: Session, user_id: int, user_data: UserUpdate) -> User:
     changes = user_data.model_dump(exclude_unset=True)
 
     if "username" in changes:
-        existing_user = repository.get_user_by_username(db, changes["username"])
+        existing_user = repository.get_user_by_username(db, changes["username"], include_deleted=True, include_inactive=True)
         if existing_user and existing_user.id != user.id:
             raise AppError(USER_USERNAME_EXISTS)
 
@@ -75,14 +76,37 @@ def update_user(db: Session, user_id: int, user_data: UserUpdate) -> User:
 
 
 def update_user_status(db: Session, user_id: int, is_active: bool, current_user_id: int) -> User:
-    user = repository.get_user_by_id(db, user_id, include_deleted=True)
+    user = repository.get_user_by_id(db, user_id, include_deleted=False, include_inactive=True)
     if not user:
         raise AppError(USER_NOT_FOUND)
     if not is_active and user.id == current_user_id:
         raise AppError(USER_CANNOT_DISABLE_SELF)
-    user.deleted_at = None if is_active else datetime.now(UTC)
+    user.is_active = is_active
     db.flush()
     db.commit()
     db.refresh(user)
     return user
 
+
+def delete_user(db: Session, user_id: int, current_user_id: int):
+    user = repository.get_user_by_id(db, user_id, include_deleted=False, include_inactive=True)
+    if not user:
+        raise AppError(USER_NOT_FOUND)
+    if user.id == current_user_id:
+        raise AppError(USER_CANNOT_DELETE_SELF)
+    repository.soft_delete_user(db, user)
+    db.commit()
+    db.refresh(user)
+    return user, USER_DELETED
+
+
+def restore_user(db: Session, user_id: int):
+    user = repository.get_user_by_id(db, user_id, include_deleted=True, include_inactive=True)
+    if not user:
+        raise AppError(USER_NOT_FOUND)
+    if user.deleted_at is None:
+        return user, USER_RESTORED
+    repository.restore_user(db, user)
+    db.commit()
+    db.refresh(user)
+    return user, USER_RESTORED
