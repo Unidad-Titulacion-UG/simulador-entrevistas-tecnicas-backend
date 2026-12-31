@@ -44,6 +44,24 @@ USER_CANNOT_DISABLE_SELF = Message(
     es="No puedes deshabilitar tu propia cuenta.",
     en="You cannot disable your own account.",
 )
+USER_CANNOT_DELETE_SELF = Message(
+    code="USER_CANNOT_DELETE_SELF",
+    status_code=400,
+    es="No puedes eliminar tu propia cuenta.",
+    en="You cannot delete your own account.",
+)
+USER_DELETED = Message(
+    code="USER_DELETED",
+    status_code=200,
+    es="Usuario eliminado correctamente.",
+    en="User deleted successfully.",
+)
+USER_RESTORED = Message(
+    code="USER_RESTORED",
+    status_code=200,
+    es="Usuario restaurado correctamente.",
+    en="User restored successfully.",
+)
 USER_CREATED = Message(
     code="USER_CREATED",
     status_code=201,
