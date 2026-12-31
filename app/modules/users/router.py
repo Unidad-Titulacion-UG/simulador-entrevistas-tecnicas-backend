@@ -51,10 +51,14 @@ def get_user(user_id: int, include_deleted: bool = Query(default=False), db: Ses
 @router.patch(
     "/{user_id}",
     response_model=UserResponse,
-    dependencies=[Depends(require_role("admin"))],
 )
-def update_user(user_id: int, user_data: UserUpdate, db: Session = Depends(get_db)):
-    return service.update_user(db, user_id, user_data)
+def update_user(
+    user_id: int,
+    user_data: UserUpdate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_role("admin")),
+):
+    return service.update_user(db, user_id, user_data, current_user.id)
 
 
 @router.patch(

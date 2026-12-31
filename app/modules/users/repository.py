@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.users.models import User
@@ -55,6 +55,15 @@ def get_users(db: Session, include_deleted: bool = False) -> list[User]:
     else:
         statement = statement.where(User.deleted_at.is_(None))
     return list(db.scalars(statement.order_by(User.id)).all())
+
+
+def count_active_admins(db: Session) -> int:
+    statement = select(func.count()).select_from(User).where(
+        User.role == "admin",
+        User.is_active.is_(True),
+        User.deleted_at.is_(None),
+    )
+    return int(db.scalar(statement) or 0)
 
 
 def create_user(db: Session, user_data: dict) -> User:
