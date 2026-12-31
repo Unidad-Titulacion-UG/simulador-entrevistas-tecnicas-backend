@@ -1,4 +1,6 @@
-﻿from sqlalchemy.orm import Session
+﻿import copy
+
+from sqlalchemy.orm import Session
 
 from app.core.messages import (
     AppError,
@@ -171,6 +173,8 @@ def update_question(db: Session, question_id: int, data: dict):
     question = get_question(db, question_id)
     for field, value in data.items():
         setattr(question, field, value)
+    if question.status == "published":
+        _validate_publishable(question)
     repository.save_question(db, question)
     db.commit()
     db.refresh(question)
@@ -179,8 +183,9 @@ def update_question(db: Session, question_id: int, data: dict):
 
 def duplicate_question(db: Session, question_id: int):
     question = get_question(db, question_id)
-    copy = Question(
-        title=f"{question.title} (copia)",
+    title = f"{question.title} (copia)"
+    duplicated = Question(
+        title=title[:200],
         statement=question.statement,
         area=question.area,
         difficulty=question.difficulty,
@@ -188,14 +193,14 @@ def duplicate_question(db: Session, question_id: int):
         time_limit_seconds=question.time_limit_seconds,
         total_score=question.total_score,
         explanation=question.explanation,
-        configuration=dict(question.configuration) if isinstance(question.configuration, dict) else question.configuration,
+        configuration=copy.deepcopy(question.configuration),
         status="draft",
     )
-    db.add(copy)
+    db.add(duplicated)
     db.flush()
     db.commit()
-    db.refresh(copy)
-    return copy, QUESTION_DUPLICATED
+    db.refresh(duplicated)
+    return duplicated, QUESTION_DUPLICATED
 
 
 def publish_question(db: Session, question_id: int):
@@ -206,6 +211,7 @@ def publish_question(db: Session, question_id: int):
     db.commit()
     db.refresh(question)
     return question, QUESTION_PUBLISHED
+
 
 
 def deactivate_question(db: Session, question_id: int):

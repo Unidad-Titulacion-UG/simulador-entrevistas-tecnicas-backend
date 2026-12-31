@@ -1,4 +1,6 @@
-﻿from pydantic import BaseModel, ConfigDict, Field, field_validator
+﻿from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 AREAS = {"fundamentos_desarrollo_web", "logica_programacion", "bases_de_datos"}
 DIFFICULTIES = {"junior", "semi_senior", "senior"}
@@ -121,6 +123,9 @@ class QuestionResponse(BaseModel):
     explanation: str
     configuration: dict
     status: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime | None = None
 
 
 class QuestionListItem(BaseModel):
@@ -134,6 +139,9 @@ class QuestionListItem(BaseModel):
     status: str
     total_score: int
     time_limit_seconds: int
+    created_at: object
+    updated_at: object
+    deleted_at: object | None = None
 
 
 class QuestionMessageResponse(BaseModel):
